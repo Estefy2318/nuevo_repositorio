@@ -1,0 +1,242 @@
+{% extends 'plantilla.html' %}
+
+{% block content %}
+<div class="container p-4">
+    <h1 class="mb-4">Lista de Tareas</h1>
+
+    <a href="{% url 'crear_tarea' %}" class="btn btn-primary mb-4">
+        <i class="fas fa-plus"></i> Nueva Tarea
+    </a>
+
+    <div class="table-responsive">
+        <table id="tbl_tareas" class="table table-striped table-bordered" style="width:100%">
+            <thead class="thead-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Título</th>
+                    <th>Curso</th>
+                    <th>Descripción</th>
+                    <th>Fecha Límite</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tareas %}
+                <tr class="{% if t.esta_vencida %} table-danger {% endif %}">
+                    <td>{{ t.id }}</td>
+                    <td>
+                        <strong>{{ t.titulo }}</strong>
+                        {% if t.descripcion %}
+                            <br><small class="text-muted">{{ t.descripcion|truncatechars:50 }}</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge badge-primary">{{ t.curso }}</span>
+                    </td>
+                    <td>
+                        {% if t.descripcion %}
+                            {{ t.descripcion|truncatewords:10 }}
+                        {% else %}
+                            <span class="text-muted">Sin descripción</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ t.fecha_limite|date:"d/m/Y H:i" }}
+                        {% if t.fecha_limite %}
+                            <br>
+                            <small class="{% if t.esta_vencida %}text-danger{% else %}text-muted{% endif %}">
+                                {% if t.esta_vencida %}
+                                    <i class="fas fa-exclamation-triangle"></i> Vencida
+                                {% else %}
+                                    {{ t.fecha_limite|timeuntil }} restantes
+                                {% endif %}
+                            </small>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        {% if t.esta_vencida %}
+                            <span class="badge bg-danger">
+                                <i class="fas fa-clock"></i> Vencida
+                            </span>
+                        {% else %}
+                            <span class="badge bg-success">
+                                <i class="fas fa-check-circle"></i> Activa
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="btn-group" role="group" aria-label="Acciones">
+                            <a href="{% url 'editar_tarea' t.id %}"
+                               class="btn btn-sm btn-warning"
+                               title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            
+                            <form action="{% url 'eliminar_tarea' t.id %}"
+                                  method="post"
+                                  style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="btn btn-sm btn-danger"
+                                        onclick="return confirm('¿Estás seguro de eliminar esta tarea?');"
+                                        title="Eliminar">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                            
+        
+                            {% if t.entregas_count %}
+                            <a href="{% url 'entregas_por_tarea' t.id %}" 
+                               class="btn btn-sm btn-info"
+                               title="Ver Entregas">
+                                <i class="fas fa-list-check"></i>
+                                <span class="badge bg-light text-dark">{{ t.entregas_count }}</span>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">
+                        No hay tareas registradas
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#tbl_tareas').DataTable({
+        language: {
+            url: 'https://cdn.datatables.net/plug-ins/2.3.1/i18n/es-ES.json'
+        },
+        dom: '<"row"<"col-md-6"l><"col-md-6"B>>rtip',
+        pageLength: 10,
+        lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
+        buttons: [
+            {
+                extend: 'copy',
+                text: '<i class="fas fa-copy"></i> Copiar',
+                className: 'btn btn-primary btn-sm me-1',
+                titleAttr: 'Copiar al portapapeles',
+                exportOptions: {
+                    columns: ':visible'
+                }
+            },
+            {
+                extend: 'csv',
+                text: '<i class="fas fa-file-csv"></i> CSV',
+                className: 'btn btn-info btn-sm me-1',
+                titleAttr: 'Exportar a CSV',
+                exportOptions: {
+                    columns: ':visible'
+                }
+            },
+            {
+                extend: 'excel',
+                text: '<i class="fas fa-file-excel"></i> Excel',
+                className: 'btn btn-success btn-sm me-1',
+                titleAttr: 'Exportar a Excel',
+                exportOptions: {
+                    columns: ':visible'
+                }
+            },
+            {
+                extend: 'pdf',
+                text: '<i class="fas fa-file-pdf"></i> PDF',
+                className: 'btn btn-danger btn-sm me-1',
+                titleAttr: 'Exportar a PDF',
+                exportOptions: {
+                    columns: ':visible'
+                }
+            },
+            {
+                extend: 'print',
+                text: '<i class="fas fa-print"></i> Imprimir',
+                className: 'btn btn-secondary btn-sm me-1',
+                titleAttr: 'Imprimir tabla',
+                exportOptions: {
+                    columns: ':visible'
+                }
+            }
+        ],
+        responsive: true,
+        order: [[4, 'asc']], 
+        columnDefs: [
+            {
+                targets: 0, 
+                visible: false, 
+                searchable: true
+            },
+            {
+                targets: -1, 
+                orderable: false,
+                searchable: false,
+                className: 'text-center'
+            },
+            {
+                targets: 3, 
+                visible: false, 
+                searchable: true
+            },
+            {
+                targets: 4,
+                type: 'date-eu' 
+            },
+            {
+                targets: 5, // Columna estado
+                orderable: true,
+                searchable: true
+            }
+        ],
+        // Personalizar la búsqueda
+        searchHighlight: true,
+        // Función para ordenar correctamente el estado
+        "aoColumns": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            { "sType": "status" }, 
+            null
+        ],
+        initComplete: function() {
+            this.api().rows().every(function() {
+                var data = this.data();
+                var node = this.node();
+                if ($(data[5]).find('.bg-danger').length) {
+                    $(node).addClass('table-danger');
+                }
+            });
+            
+            var api = this.api();
+            $('#toggleDesc').click(function() {
+                var column = api.column(3);
+                column.visible(!column.visible());
+                $(this).find('i').toggleClass('fa-eye fa-eye-slash');
+            });
+        }
+    });
+    
+    $.fn.dataTable.ext.order['status'] = function(settings, col) {
+        return this.api().column(col, {order:'index'}).nodes().map(function(td, i) {
+            return $(td).find('.badge').hasClass('bg-danger') ? 0 : 1;
+        });
+    };
+});
+</script>
+
+<div class="mb-3">
+    <button id="toggleDesc" class="btn btn-outline-secondary btn-sm">
+        <i class="fas fa-eye"></i> Mostrar/Ocultar Descripción
+    </button>
+</div>
+{% endblock %}

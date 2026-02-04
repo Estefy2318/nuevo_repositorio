@@ -1,0 +1,103 @@
+{% extends 'plantilla.html' %}
+
+{% block content %}
+<div class="container p-4">
+    <h2 class="mb-4">Crear Tarea</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Curso</label>
+            <input type="text"
+                   name="curso"
+                   class="form-control"
+                   id="curso"
+                   oninput="validarLetras(this)"
+                   required>
+            <div id="error-curso" class="text-danger mt-1" style="display:none;"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Título</label>
+            <input type="text"
+                   name="titulo"
+                   class="form-control"
+                   id="titulo"
+                   oninput="validarLetras(this)"
+                   required>
+            <div id="error-titulo" class="text-danger mt-1" style="display:none;"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Descripción</label>
+            <textarea name="descripcion"
+                      class="form-control"
+                      rows="4"
+                      id="descripcion"
+                      oninput="validarLetras(this)"
+                      required></textarea>
+            <div id="error-descripcion" class="text-danger mt-1" style="display:none;"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Fecha límite</label>
+            <input type="datetime-local"
+                   name="fecha_limite"
+                   class="form-control"
+                   id="fecha_limite"
+                   required>
+            <div id="error-fecha" class="text-danger mt-1" style="display:none;"></div>
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            Guardar
+        </button>
+
+        <a href="{% url 'lista_tareas' %}" class="btn btn-secondary">
+            Cancelar
+        </a>
+    </form>
+</div>
+
+<script>
+    function validarLetras(input) {
+        const regex = /^[a-zA-Z\s]*$/;
+        const errorDiv = document.getElementById('error-' + input.id);
+        if (!regex.test(input.value)) {
+            errorDiv.textContent = 'Solo se permiten letras y espacios.';
+            errorDiv.style.display = 'block';
+            input.value = input.value.replace(/[^a-zA-Z\s]/g, '');
+        } else {
+            errorDiv.style.display = 'none';
+        }
+    }
+
+    document.getElementById('fecha_limite').addEventListener('change', function() {
+        const selectedDate = new Date(this.value);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0); // midnight today
+        const errorDiv = document.getElementById('error-fecha');
+        if (selectedDate < today) {
+            errorDiv.textContent = 'La fecha no puede ser anterior a la actual.';
+            errorDiv.style.display = 'block';
+            this.value = '';
+            return;
+        }
+        let minDate;
+        if (selectedDate.toDateString() === new Date().toDateString()) {
+            minDate = new Date();
+            minDate.setMinutes(minDate.getMinutes() + 5);
+        } else {
+            minDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate());
+        }
+        if (selectedDate < minDate) {
+            errorDiv.textContent = 'La fecha límite debe ser al menos 5 minutos después de la hora actual para hoy, o desde las 00:00 para fechas futuras.';
+            errorDiv.style.display = 'block';
+            this.value = '';
+        } else {
+            errorDiv.style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}

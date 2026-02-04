@@ -1,0 +1,65 @@
+{% extends 'plantilla.html' %}
+
+{% block content %}
+<div class="container p-4">
+    <h2 class="mb-4">Editar Entrega</h2>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Estudiante</label>
+            <select name="estudiante"
+                    class="form-select"
+                    required>
+                {% for e in estudiantes %}
+                    <option value="{{ e.id }}"
+                        {% if e.id == entrega.estudiante.id %}selected{% endif %}>
+                        {{ e.nombre }} {{ e.apellido }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Tarea</label>
+            <select name="tarea"
+                    class="form-select"
+                    required>
+                {% for t in tareas %}
+                    <option value="{{ t.id }}"
+                        {% if t.id == entrega.tarea.id %}selected{% endif %}>
+                        {{ t.titulo }} ({{ t.curso }})
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Archivo actual</label><br>
+            <a href="{{ entrega.archivo.url }}" target="_blank">
+                Ver archivo actual
+            </a>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Nuevo archivo (opcional)</label>
+            <input type="file"
+                   name="archivo"
+                   class="form-control"
+                   accept=".pdf,.docx">
+            <small class="text-muted">
+                Si no seleccionas un archivo, se conservará el actual.
+            </small>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Actualizar Entrega
+        </button>
+
+        <a href="{% url 'lista_entregas' %}" class="btn btn-secondary">
+            Cancelar
+        </a>
+    </form>
+</div>
+{% endblock %}
