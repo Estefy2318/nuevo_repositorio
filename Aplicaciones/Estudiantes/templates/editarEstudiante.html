@@ -1,0 +1,100 @@
+{% extends 'plantilla.html' %}
+
+{% block content %}
+<div class="container p-4">
+    <h2 class="mb-4">Editar Estudiante</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Nombre</label>
+            <input type="text"
+                   name="nombre"
+                   class="form-control"
+                   id="nombre"
+                   value="{{ estudiante.nombre }}"
+                   oninput="validarLetras(this)"
+                   required>
+            <div id="error-nombre" class="text-danger mt-1" style="display:none;"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Apellido</label>
+            <input type="text"
+                   name="apellido"
+                   class="form-control"
+                   id="apellido"
+                   value="{{ estudiante.apellido }}"
+                   oninput="validarLetras(this)"
+                   required>
+            <div id="error-apellido" class="text-danger mt-1" style="display:none;"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email"
+                   name="email"
+                   class="form-control"
+                   id="email"
+                   value="{{ estudiante.email }}"
+                   onblur="validarEmail(this)"
+                   required>
+            <div id="error-email" class="text-danger mt-1" style="display:none;"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Tipo de Matrícula</label>
+            <select name="tipo_matricula"
+                    class="form-select"
+                    required>
+                <option value="ORDINARIA"
+                    {% if estudiante.tipo_matricula == 'ORDINARIA' %}selected{% endif %}>
+                    Ordinaria
+                </option>
+                <option value="EXTRAORDINARIA"
+                    {% if estudiante.tipo_matricula == 'EXTRAORDINARIA' %}selected{% endif %}>
+                    Extraordinaria
+                </option>
+                <option value="ESPECIAL"
+                    {% if estudiante.tipo_matricula == 'ESPECIAL' %}selected{% endif %}>
+                    Especial
+                </option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Actualizar
+        </button>
+
+        <a href="{% url 'index' %}" class="btn btn-secondary">
+            Cancelar
+        </a>
+    </form>
+</div>
+
+<script>
+    function validarLetras(input) {
+        const regex = /^[a-zA-Z\s]*$/;
+        const errorDiv = document.getElementById('error-' + input.id);
+        if (!regex.test(input.value)) {
+            errorDiv.textContent = 'Solo se permiten letras y espacios.';
+            errorDiv.style.display = 'block';
+            input.value = input.value.replace(/[^a-zA-Z\s]/g, '');
+        } else {
+            errorDiv.style.display = 'none';
+        }
+    }
+
+    function validarEmail(input) {
+        const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const errorDiv = document.getElementById('error-email');
+        if (!regex.test(input.value)) {
+            errorDiv.textContent = 'Ingrese un correo electrónico válido.';
+            errorDiv.style.display = 'block';
+        } else {
+            errorDiv.style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}
