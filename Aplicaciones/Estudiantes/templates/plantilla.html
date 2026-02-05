@@ -156,7 +156,11 @@
                     <a href="{% url 'lista_tareas' %}" class="nav-item nav-link {% if '/estudiantes/tareas/' in request.path %}active{% endif %}">Tareas</a>
                     <a href="{% url 'lista_entregas' %}" class="nav-item nav-link {% if '/estudiantes/entregas/' in request.path %}active{% endif %}">Entregas</a>
                 </div>
-                <a href="" class="btn btn-primary py-2 px-4 d-none d-lg-block">Join Us</a>
+                <a href="#" 
+                onclick="confirmLogout(event)" 
+                class="btn btn-primary py-2 px-4 d-none d-lg-block">
+                    Cerrar Sesión
+                </a>
             </div>
         </nav>
     </div>
@@ -289,7 +293,30 @@
       icon: "{{ mensaje.tags }}"
     });
   </script>
+
+  
 {% endfor %}
 {% endif %}
 
 </html>
+
+<script>
+    function confirmLogout(event) {
+        event.preventDefault(); // Evita la acción predeterminada del enlace
+
+        Swal.fire({
+            title: '¿Estás seguro de que deseas cerrar sesión?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Sí, cerrar sesión',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Redirige al usuario a la URL de cierre de sesión
+                window.location.href = "{% url 'logout' %}";
+            }
+        });
+    }
+</script>

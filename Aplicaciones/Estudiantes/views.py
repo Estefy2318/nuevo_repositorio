@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from django.core.mail import send_mail
 from django.conf import settings
 from django.contrib.auth.models import User
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, logout
 
 
 def index1(request):
@@ -303,4 +303,10 @@ def login_view(request):
 
 
 def home(request):
-    return render(request, "index.html")    
+    return render(request, "index.html")
+
+
+def logout_view(request):
+    logout(request)
+    
+    return redirect('login')
